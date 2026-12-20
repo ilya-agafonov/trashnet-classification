@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Данные
+data/raw/
+*.zip
+
+# Служебные файлы ОС и IDE
+.DS_Store
+.vscode/
+.idea/
+
