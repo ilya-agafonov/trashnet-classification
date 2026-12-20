@@ -1,14 +1,16 @@
 # Классификация отходов по фотографии
+Задача - определить по фотографии одну из шести категорий TrashNet: `cardboard`, `glass`, `metal`, `paper`, `plastic`, `trash`.
+Модель - ResNet18 с весами ImageNet, вход 224×224, экспорт в ONNX FP32.
 
-Лабораторная работа по курсу «Разработка и внедрение моделей машинного обучения».
+## Демо
 
-Задача — определить по фотографии одну из шести категорий TrashNet: `cardboard`, `glass`, `metal`, `paper`, `plastic`, `trash`.
+Streamlit-приложение загружает фотографию, показывает превью, предсказанный класс, уверенность и top-3
 
-Модель — ResNet18 с весами ImageNet, вход 224×224, экспорт в ONNX FP32.
+![Streamlit-демо](docs/app.png)
 
 ## Результаты
 
-Обучение выполнено в Google Colab на Tesla T4: 5 эпох frozen backbone и 12 эпох fine-tuning, около 3.6 минуты.
+Обучение выполнено в Google Colab на Tesla T4: 5 эпох frozen backbone, 12 эпох fine-tuning
 
 | Показатель | Значение |
 |---|---:|
@@ -20,9 +22,6 @@
 | Размер ONNX | 42.64 MiB |
 | Расхождение logits PyTorch/ONNX | 5.36e-07 |
 
-Fine-tuning заметно лучше frozen backbone. F1 по классам — от 0.918 (`glass`) до 0.947 (`cardboard`). Основные ошибки: `cardboard → paper`, `glass → plastic`, `glass → metal`.
-
-Метрики, confusion matrix и графики находятся в выводах ноутбука.
 
 ## Данные
 
@@ -37,7 +36,16 @@ Fine-tuning заметно лучше frozen backbone. F1 по классам �
 | plastic | 482 |
 | trash | 137 |
 
-Изображения в Git не хранятся. Ноутбук скачивает архив, проверяет SHA256 и сохраняет разбиение в `data/splits.csv`: 1768 train, 379 validation, 380 test.
+## Метрики по классам
+
+| Класс | F1 |
+|---|---:|
+| cardboard | 0.9474 |
+| glass | 0.9178 |
+| metal | 0.9313 |
+| paper | 0.9290 |
+| plastic | 0.9252 |
+| trash | 0.9231 |
 
 ## Структура
 
@@ -66,26 +74,27 @@ python -m pip install -r requirements.txt
 jupyter lab trashnet_classification.ipynb
 ```
 
-Приложение:
+app:
 
 ```bash
 python -m pip install -r requirements-app.txt
 streamlit run app.py
 ```
 
-Ноутбук можно выполнить в Jupyter или Colab. Приложению нужны только `artifacts/model.onnx` и `artifacts/metadata.json`; PyTorch для него не требуется.
+```bash
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install -r requirements-app.txt
+streamlit run app.py
+```
+
+Ноутбук можно выполнить Colab. Приложению нужны только `artifacts/model.onnx` и `artifacts/metadata.json`
 
 ## Ограничения
 
 - TrashNet снят на белом фоне; на бытовых фотографиях возможен domain shift.
-- Класс `trash` малочислен — 137 изображений.
 - Тестовая выборка небольшая, метрики зависят от seed.
-- В датасете есть 3 пары точных дубликатов с разными метками; в test дубликатов нет.
 - Модель рассчитана на один объект в кадре.
-- Вероятности ONNX-модели не откалиброваны.
 
-## Цитирование
-
-Thung, G., & Yang, M. (2016). *Classification of Trash for Recyclability Status*. Stanford CS229 project.
 
 Репозиторий датасета: <https://github.com/garythung/trashnet>
