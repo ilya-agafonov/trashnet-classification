@@ -12,6 +12,7 @@
 - Сравниваются две стратегии transfer learning: **frozen backbone** (обучается только новый классификатор) и **fine-tuning** (дообучается вся сеть с меньшим learning rate). Лучшая модель выбирается по **macro-F1 на validation**, тест используется один раз.
 - Все метрики, таблицы и графики остаются в выводах ячеек ноутбука: распределение классов, примеры изображений и аугментаций, кривые обучения, сравнение экспериментов, classification report, confusion matrix, примеры ошибок и предсказания ONNX.
 - Ноутбук сохраняет только нужные артефакты: `data/splits.csv`, `artifacts/model.onnx` и `artifacts/metadata.json`.
+- [`app.py`](app.py) — минимальное Streamlit-демо: загрузка фотографии, превью, ONNX-инференс, уверенность и top-3 класса.
 
 ## Результаты
 
@@ -68,17 +69,37 @@ Fine-tuning показал лучший результат на последне
 trashnet-classification/
 ├── README.md
 ├── requirements.txt
+├── requirements-app.txt
 ├── .gitignore
 ├── trashnet_classification.ipynb   # код, метрики и графики в выводах
+├── app.py                          # Streamlit-демо
 ├── data/
-│   ├── splits.csv                  # создаётся ноутбуком
+│   ├── splits.csv                  # фиксированное разбиение
 │   └── raw/                        # датасет, в Git не попадает
 └── artifacts/
-    ├── model.onnx                  # создаётся ноутбуком
-    └── metadata.json               # создаётся ноутбуком
+    ├── model.onnx                  # ONNX FP32
+    └── metadata.json               # классы, вход, метрики, SHA256
 ```
 
 `artifacts/metadata.json` хранит порядок классов, размер входа, mean/std, метрики и SHA256 ONNX-файла — этого достаточно для корректного инференса.
+
+## Демонстрация (Streamlit)
+
+Приложение показывает, как использовать готовую ONNX-модель: пользователь загружает фотографию, видит превью, предсказанный класс, уверенность и top-3 наиболее вероятных класса. Инференс идёт через `onnxruntime` на CPU, PyTorch для запуска приложения не нужен.
+
+Запуск из корня репозитория:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate        # Linux/macOS
+# .venv\Scripts\activate         # Windows PowerShell
+python -m pip install -r requirements-app.txt
+streamlit run app.py
+```
+
+Streamlit откроет приложение в браузере (обычно <http://localhost:8501>). Приложению нужны только `app.py`, `artifacts/model.onnx` и `artifacts/metadata.json`; перед инференсом оно проверяет SHA256 модели.
+
+Это демонстрационный интерфейс, а не промышленный сервис: Docker и отдельный API не используются.
 
 ## Запуск в Google Colab
 
