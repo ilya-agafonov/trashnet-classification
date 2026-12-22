@@ -1,7 +1,5 @@
 """Streamlit-демо классификатора TrashNet.
 
-Запуск:
-    streamlit run app.py
 """
 
 import json

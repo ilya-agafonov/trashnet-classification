@@ -19,7 +19,6 @@ Streamlit-приложение загружает фотографию, пока
 | Fine-tuning: validation macro-F1 | 0.8934 |
 | Test accuracy | 0.9289 (353 из 380) |
 | Test macro-F1 | 0.9289 |
-| Размер ONNX | 42.64 MiB |
 | Расхождение logits PyTorch/ONNX | 5.36e-07 |
 
 
@@ -88,13 +87,13 @@ python -m pip install -r requirements-app.txt
 streamlit run app.py
 ```
 
-Ноутбук можно выполнить Colab. Приложению нужны только `artifacts/model.onnx` и `artifacts/metadata.json`
 
 ## Ограничения
 
-- TrashNet снят на белом фоне; на бытовых фотографиях возможен domain shift.
-- Тестовая выборка небольшая, метрики зависят от seed.
-- Модель рассчитана на один объект в кадре.
+
+- Модель рассчитана на один объект в кадре
+- TrashNet снят на белом фоне, на бытовых фотографиях возможен domain shift
+- Тестовая выборка небольшая, метрики зависят от seed
 
 
 Репозиторий датасета: <https://github.com/garythung/trashnet>
